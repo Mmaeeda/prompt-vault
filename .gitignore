@@ -1,0 +1,8 @@
+backend/prompt_vault.db
+backend/__pycache__/
+backend/routers/__pycache__/
+__pycache__/
+*.pyc
+.vercel
+node_modules
+.DS_Store

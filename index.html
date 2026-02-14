@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1117">
+<title>Prompt Vault</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--bg2:#1a1d27;--bg3:#242734;--bg4:#2e3245;
+  --text:#e4e6ed;--text2:#9ca0b0;--text3:#6b7084;
+  --accent:#6c8cff;--accent2:#5470e4;--accent-glow:rgba(108,140,255,.15);
+  --danger:#ff6b6b;--danger-bg:rgba(255,107,107,.12);
+  --success:#4ecdc4;--success-bg:rgba(78,205,196,.12);
+  --tag-bg:rgba(108,140,255,.12);--tag-text:#8aa4ff;
+  --border:#2a2d3a;--radius:12px;--radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.35);
+  --transition:0.2s cubic-bezier(.4,0,.2,1);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;
+  --font-mono:'SF Mono','Fira Code',monospace;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-top:env(safe-area-inset-top,0px);
+  --nav-h:60px;
+}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow:hidden;height:100dvh;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-family:var(--font);color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;outline:none;transition:border var(--transition);font-size:16px}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:none}
+::selection{background:var(--accent);color:#fff}
+
+/* ─── App Layout ─── */
+.app{display:flex;flex-direction:column;height:100dvh;padding-top:var(--safe-top)}
+
+/* ─── Header ─── */
+.header{display:flex;align-items:center;padding:12px 16px;gap:12px;background:var(--bg2);border-bottom:1px solid var(--border);min-height:52px;flex-shrink:0}
+.header-title{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.header-title svg{width:22px;height:22px;color:var(--accent)}
+.header-right{margin-left:auto;display:flex;gap:6px}
+.header-btn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--bg3);transition:background var(--transition)}
+.header-btn:active{background:var(--bg4)}
+.header-btn svg{width:18px;height:18px;color:var(--text2)}
+
+/* ─── Search Bar ─── */
+.search-bar{padding:8px 16px;background:var(--bg);flex-shrink:0}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;height:42px;padding-left:40px;border-radius:22px;background:var(--bg2);font-size:.95rem}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text3)}
+.search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg4);opacity:0;pointer-events:none;transition:opacity var(--transition)}
+.search-clear.visible{opacity:1;pointer-events:auto}
+.search-clear svg{width:14px;height:14px}
+
+/* ─── Tag Filter Strip ─── */
+.tag-strip{padding:4px 16px 8px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;flex-shrink:0;display:none}
+.tag-strip.visible{display:block}
+.tag-strip::-webkit-scrollbar{display:none}
+.tag-chip{display:inline-flex;align-items:center;font-size:.82rem;padding:6px 14px;border-radius:20px;background:var(--tag-bg);color:var(--tag-text);transition:all var(--transition);border:1.5px solid transparent;user-select:none;margin-right:6px;-webkit-tap-highlight-color:transparent}
+.tag-chip:active{transform:scale(.95)}
+.tag-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tag-chip .count{font-size:.7rem;opacity:.7;margin-left:5px}
+
+/* ─── Prompt List ─── */
+.prompt-list-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 80px)}
+.prompt-count{display:block;font-size:.8rem;color:var(--text3);padding:4px 0 10px;text-align:center}
+.prompt-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;position:relative;transition:all var(--transition);-webkit-tap-highlight-color:transparent}
+.prompt-card:active{background:var(--bg3);transform:scale(.985)}
+.prompt-card-title{font-weight:600;font-size:1rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:40px}
+.prompt-card-body{font-size:.85rem;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;line-height:1.5;word-break:break-word}
+.prompt-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prompt-card-tags{display:flex;flex-wrap:nowrap;gap:4px;overflow:hidden;flex:1;min-width:0}
+.prompt-card-tags .tag-chip{font-size:.7rem;padding:2px 8px;margin-right:0;flex-shrink:0}
+.prompt-card-date{font-size:.72rem;color:var(--text3);white-space:nowrap}
+.prompt-card-copy{position:absolute;top:14px;right:14px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--bg3);transition:all var(--transition);z-index:2}
+.prompt-card-copy:active{background:var(--accent);transform:scale(.9)}
+.prompt-card-copy svg{width:16px;height:16px;color:var(--text2)}
+
+/* ─── Empty State ─── */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;color:var(--text3);gap:12px;padding:40px 20px;text-align:center}
+.empty-state svg{width:56px;height:56px;opacity:.25}
+.empty-state p{font-size:.95rem}
+.empty-state .hint{font-size:.82rem;opacity:.6}
+
+/* ─── FAB (Floating Action Button) ─── */
+.fab{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px);right:20px;width:56px;height:56px;border-radius:28px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(108,140,255,.4);z-index:30;transition:all var(--transition)}
+.fab:active{transform:scale(.9);box-shadow:0 2px 12px rgba(108,140,255,.3)}
+.fab svg{width:26px;height:26px}
+
+/* ─── Bottom Nav ─── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:var(--bg2);border-top:1px solid var(--border);display:flex;z-index:20}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text3);transition:color var(--transition);-webkit-tap-highlight-color:transparent;padding:6px 0}
+.nav-item.active{color:var(--accent)}
+.nav-item:active{color:var(--text)}
+.nav-item svg{width:22px;height:22px}
+.nav-item span{font-size:.68rem;font-weight:500}
+
+/* ─── Pages ─── */
+.page{display:none;flex-direction:column;flex:1;min-height:0}
+.page.active{display:flex}
+
+/* ─── Bottom Sheet ─── */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.sheet-overlay.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-radius:16px 16px 0 0;z-index:101;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:95dvh;display:flex;flex-direction:column;padding-bottom:var(--safe-bottom)}
+.sheet.open{transform:translateY(0)}
+.sheet.full{max-height:100dvh;height:100dvh;border-radius:0}
+.sheet-handle{width:36px;height:4px;background:var(--bg4);border-radius:2px;margin:10px auto 6px;flex-shrink:0}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 12px;flex-shrink:0}
+.sheet-header h2{font-size:1.05rem;font-weight:600}
+.sheet-close{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg3)}
+.sheet-close:active{background:var(--bg4)}
+.sheet-close svg{width:18px;height:18px}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 16px}
+.sheet-footer{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--border);flex-shrink:0}
+.sheet-footer .btn{flex:1;justify-content:center;padding:12px;font-size:.95rem}
+
+/* ─── Form elements (mobile) ─── */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.form-group input[type=text]{width:100%;height:46px;font-size:1rem}
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);min-height:46px;align-items:center;transition:border var(--transition)}
+.tag-input-wrap:focus-within{border-color:var(--accent)}
+.tag-input-wrap .tag-chip{display:flex;align-items:center;gap:4px;padding:4px 8px 4px 12px;margin-right:0}
+.tag-input-wrap .tag-chip .remove-tag{width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.15);font-size:.8rem}
+.tag-input-wrap .tag-chip .remove-tag:active{background:rgba(255,107,107,.4)}
+.tag-input-field{border:none;background:none;outline:none;flex:1;min-width:80px;font-size:.9rem;color:var(--text);padding:2px 4px}
+.tag-suggestions{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:4px;max-height:150px;overflow-y:auto;display:none}
+.tag-suggestions.visible{display:block}
+.tag-suggestion-item{padding:10px 14px;font-size:.9rem;transition:background var(--transition);border-bottom:1px solid var(--border)}
+.tag-suggestion-item:last-child{border-bottom:none}
+.tag-suggestion-item:active,.tag-suggestion-item.highlighted{background:var(--bg4)}
+
+/* ─── Editor tabs ─── */
+.editor-tabs{display:flex;gap:2px;margin-bottom:10px;background:var(--bg3);padding:3px;border-radius:var(--radius-sm);width:100%}
+.editor-tab{flex:1;padding:8px;font-size:.9rem;border-radius:6px;color:var(--text2);transition:all var(--transition);font-weight:500;text-align:center}
+.editor-tab.active{background:var(--accent);color:#fff}
+.editor-area{width:100%;min-height:200px;height:40vh;font-family:var(--font-mono);font-size:.9rem;line-height:1.7;padding:14px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);tab-size:2}
+.preview-area{min-height:200px;padding:14px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);overflow-y:auto;font-size:.95rem;line-height:1.7}
+.preview-area h1{font-size:1.4rem;margin:0 0 .5em;border-bottom:1px solid var(--border);padding-bottom:.3em}
+.preview-area h2{font-size:1.2rem;margin:1em 0 .5em;border-bottom:1px solid var(--border);padding-bottom:.2em}
+.preview-area h3{font-size:1.05rem;margin:.8em 0 .4em}
+.preview-area h4,.preview-area h5,.preview-area h6{font-size:1rem;margin:.6em 0 .3em}
+.preview-area p{margin:0 0 .8em}
+.preview-area ul,.preview-area ol{margin:0 0 .8em;padding-left:1.5em}
+.preview-area li{margin-bottom:.3em}
+.preview-area code{font-family:var(--font-mono);background:var(--bg3);padding:2px 6px;border-radius:3px;font-size:.88em}
+.preview-area pre{background:var(--bg3);padding:14px;border-radius:var(--radius-sm);overflow-x:auto;margin:0 0 1em}
+.preview-area pre code{background:none;padding:0}
+.preview-area blockquote{border-left:3px solid var(--accent);padding:4px 14px;margin:0 0 .8em;color:var(--text2);background:var(--accent-glow);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.preview-area table{border-collapse:collapse;width:100%;margin:0 0 1em}
+.preview-area th,.preview-area td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.preview-area th{background:var(--bg3)}
+.preview-area hr{border:none;border-top:1px solid var(--border);margin:1.5em 0}
+.preview-area a{color:var(--accent)}
+.preview-area img{max-width:100%;border-radius:var(--radius-sm)}
+.preview-area strong{font-weight:700}
+.preview-area em{font-style:italic}
+
+/* ─── Buttons ─── */
+.btn{padding:10px 20px;border-radius:var(--radius-sm);font-size:.9rem;font-weight:500;transition:all var(--transition);display:inline-flex;align-items:center;gap:6px}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:active{background:var(--accent2)}
+.btn-ghost{color:var(--text2);background:var(--bg3)}
+.btn-ghost:active{background:var(--bg4);color:var(--text)}
+.btn-copy{background:var(--success-bg);color:var(--success)}
+.btn-copy:active{background:rgba(78,205,196,.25)}
+.btn-danger{color:var(--danger);background:var(--danger-bg)}
+.btn-danger:active{background:rgba(255,107,107,.25)}
+
+/* ─── Toast ─── */
+.toast-container{position:fixed;top:calc(var(--safe-top) + 8px);left:12px;right:12px;z-index:300;display:flex;flex-direction:column;gap:6px}
+.toast{padding:12px 16px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:500;box-shadow:var(--shadow);animation:toastIn .3s ease,toastOut .3s ease 2.2s forwards;display:flex;align-items:center;gap:8px}
+.toast.success{background:#1a3a36;color:var(--success);border:1px solid rgba(78,205,196,.2)}
+.toast.error{background:#3a1a1a;color:var(--danger);border:1px solid rgba(255,107,107,.2)}
+.toast.info{background:#1a2340;color:var(--accent);border:1px solid rgba(108,140,255,.2)}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+@keyframes toastIn{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+
+/* ─── Import options ─── */
+.import-options{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.import-option{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);transition:all var(--transition)}
+.import-option:active{background:var(--accent-glow)}
+.import-option.selected{border-color:var(--accent);background:var(--accent-glow)}
+.import-option input[type=radio]{accent-color:var(--accent);width:18px;height:18px}
+.import-option-text h4{font-size:.9rem;font-weight:600}
+.import-option-text p{font-size:.8rem;color:var(--text2)}
+
+/* ─── Confirm sheet ─── */
+.confirm-body{text-align:center;padding:10px 0 4px}
+.confirm-body p{font-size:1rem;margin-bottom:6px}
+.confirm-body .sub{font-size:.85rem;color:var(--text3)}
+.confirm-actions{display:flex;gap:10px;margin-top:20px}
+.confirm-actions .btn{flex:1;padding:14px;justify-content:center;font-size:.95rem}
+
+/* ─── Fallback copy ─── */
+.fallback-copy{margin-top:12px;display:none;padding:0 18px 16px}
+.fallback-copy textarea{width:100%;height:100px;font-family:var(--font-mono);font-size:.85rem}
+.fallback-copy p{font-size:.82rem;color:var(--text2);margin-bottom:6px}
+
+/* ─── Detail view ─── */
+.detail-header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.detail-back{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm)}
+.detail-back:active{background:var(--bg3)}
+.detail-back svg{width:22px;height:22px}
+.detail-title{flex:1;font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-actions{display:flex;gap:6px}
+.detail-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.detail-content .preview-area{border:none;background:transparent;padding:0;min-height:auto}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.detail-meta{padding:12px 16px;font-size:.78rem;color:var(--text3);border-top:1px solid var(--border)}
+.detail-bottom{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);padding-bottom:calc(12px + var(--safe-bottom));flex-shrink:0}
+.detail-bottom .btn{flex:1;padding:12px;justify-content:center;font-size:.95rem}
+
+/* ─── Settings page ─── */
+.settings-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(var(--nav-h) + var(--safe-bottom) + 20px)}
+.settings-section{padding:20px 16px 10px}
+.settings-section h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:12px}
+.settings-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg2);border-bottom:1px solid var(--border);transition:background var(--transition)}
+.settings-item:first-child{border-radius:var(--radius) var(--radius) 0 0}
+.settings-item:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:none}
+.settings-item:only-child{border-radius:var(--radius)}
+.settings-item:active{background:var(--bg3)}
+.settings-item svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.settings-item-text{flex:1}
+.settings-item-text h4{font-size:.95rem;font-weight:500}
+.settings-item-text p{font-size:.8rem;color:var(--text3)}
+.settings-item .arrow{color:var(--text3)}
+.settings-item .arrow svg{width:16px;height:16px}
+.settings-version{text-align:center;padding:24px;font-size:.78rem;color:var(--text3)}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ═══ Page: List ═══ -->
+  <div class="page active" id="pageList">
+    <div class="header">
+      <div class="header-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Prompt Vault
+      </div>
+    </div>
+    <div class="search-bar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Search...">
+        <button class="search-clear" id="searchClear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tag-strip" id="tagStrip"></div>
+    <div class="prompt-list-wrap" id="listWrap">
+      <span class="prompt-count" id="promptCount">0 prompts</span>
+      <div id="promptList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ Page: Detail ═══ -->
+  <div class="page" id="pageDetail">
+    <div class="detail-header">
+      <button class="detail-back" id="detailBack">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="detail-title" id="detailTitle"></span>
+      <div class="detail-actions">
+        <button class="header-btn" id="detailEdit" title="Edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="header-btn" id="detailMore" title="More">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="detail-tags" id="detailTags"></div>
+    <div class="detail-content" id="detailContent">
+      <div class="preview-area" id="detailPreview"></div>
+    </div>
+    <div class="detail-meta" id="detailMeta"></div>
+    <div class="detail-bottom">
+      <button class="btn btn-copy" id="detailCopy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy Markdown
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ Page: Settings ═══ -->
+  <div class="page" id="pageSettings">
+    <div class="header">
+      <div class="header-title">Settings</div>
+    </div>
+    <div class="settings-content">
+      <div class="settings-section">
+        <h3>Data</h3>
+        <div>
+          <button class="settings-item" id="settingsExport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div class="settings-item-text">
+              <h4>Export Data</h4>
+              <p>Save all prompts as JSON file</p>
+            </div>
+            <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </button>
+          <button class="settings-item" id="settingsImport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="settings-item-text">
+              <h4>Import Data</h4>
+              <p>Load prompts from JSON file</p>
+            </div>
+            <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Info</h3>
+        <div>
+          <div class="settings-item" style="pointer-events:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <div class="settings-item-text">
+              <h4>About</h4>
+              <p>Offline prompt manager. All data stays on this device.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-version">Prompt Vault v1.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" data-page="pageList">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" data-page="pageSettings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<!-- ═══ Editor Sheet ═══ -->
+<div class="sheet-overlay" id="editorOverlay"></div>
+<div class="sheet full" id="editorSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <h2 id="editorTitle">New Prompt</h2>
+    <button class="sheet-close" id="editorClose">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <div class="form-group">
+      <label for="inputTitle">Title</label>
+      <input type="text" id="inputTitle" placeholder="Enter prompt title...">
+    </div>
+    <div class="form-group">
+      <label>Tags</label>
+      <div class="tag-input-wrap" id="tagInputWrap">
+        <input type="text" class="tag-input-field" id="tagInputField" placeholder="Add tags...">
+      </div>
+      <div class="tag-suggestions" id="tagSuggestions"></div>
+    </div>
+    <div class="form-group">
+      <label>Body (Markdown)</label>
+      <div class="editor-tabs">
+        <button class="editor-tab active" data-tab="edit">Edit</button>
+        <button class="editor-tab" data-tab="preview">Preview</button>
+      </div>
+      <textarea class="editor-area" id="editorArea" placeholder="Write your prompt in Markdown..."></textarea>
+      <div class="preview-area" id="previewArea" style="display:none"></div>
+    </div>
+  </div>
+  <div class="sheet-footer">
+    <button class="btn btn-copy" id="btnCopyModal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy
+    </button>
+    <button class="btn btn-primary" id="btnSaveEditor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Save
+    </button>
+  </div>
+  <div class="fallback-copy" id="fallbackCopy">
+    <p>Clipboard not available. Please select and copy manually:</p>
+    <textarea readonly id="fallbackTextarea"></textarea>
+  </div>
+</div>
+
+<!-- ═══ Import Sheet ═══ -->
+<div class="sheet-overlay" id="importOverlay"></div>
+<div class="sheet" id="importSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <h2>Import Prompts</h2>
+    <button class="sheet-close" id="importClose">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <div class="form-group">
+      <label>Select JSON File</label>
+      <input type="file" id="importFile" accept=".json,application/json" style="padding:12px;width:100%">
+    </div>
+    <div class="import-options">
+      <label class="import-option selected" data-mode="append">
+        <input type="radio" name="importMode" value="append" checked>
+        <div class="import-option-text">
+          <h4>Append</h4>
+          <p>Add to existing data. Duplicate IDs skipped.</p>
+        </div>
+      </label>
+      <label class="import-option" data-mode="replace">
+        <input type="radio" name="importMode" value="replace">
+        <div class="import-option-text">
+          <h4>Replace</h4>
+          <p>Delete all existing data and replace.</p>
+        </div>
+      </label>
+    </div>
+  </div>
+  <div class="sheet-footer">
+    <button class="btn btn-ghost" id="btnCancelImport">Cancel</button>
+    <button class="btn btn-primary" id="btnDoImport">Import</button>
+  </div>
+</div>
+
+<!-- ═══ Action Sheet (detail more) ═══ -->
+<div class="sheet-overlay" id="actionOverlay"></div>
+<div class="sheet" id="actionSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-body" style="padding:8px 0 12px">
+    <button class="settings-item" id="actionDuplicate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="14" height="14" rx="2"/><rect x="2" y="2" width="14" height="14" rx="2"/></svg>
+      <div class="settings-item-text"><h4>Duplicate</h4></div>
+    </button>
+    <button class="settings-item" id="actionDelete" style="color:var(--danger)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+      <div class="settings-item-text"><h4 style="color:var(--danger)">Delete</h4></div>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ Confirm Sheet ═══ -->
+<div class="sheet-overlay" id="confirmOverlay"></div>
+<div class="sheet" id="confirmSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-body">
+    <div class="confirm-body">
+      <p id="confirmMsg">Are you sure?</p>
+      <p class="sub" id="confirmSub"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirmNo">Cancel</button>
+        <button class="btn btn-danger" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── Markdown Parser (embedded, no external deps) ───
+const md=(()=>{
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const inlineRules=[
+    [/`([^`]+)`/g,(_,c)=>`<code>${esc(c)}</code>`],
+    [/\*\*(.+?)\*\*/g,'<strong>$1</strong>'],
+    [/__(.+?)__/g,'<strong>$1</strong>'],
+    [/\*(.+?)\*/g,'<em>$1</em>'],
+    [/_(.+?)_/g,'<em>$1</em>'],
+    [/~~(.+?)~~/g,'<del>$1</del>'],
+    [/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">'],
+    [/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>'],
+  ];
+  function inline(s){s=esc(s);for(const[re,rep]of inlineRules)s=s.replace(re,rep);return s;}
+  function parse(src){
+    const lines=src.split('\n');let html='',i=0;
+    while(i<lines.length){
+      const line=lines[i];
+      if(/^```/.test(line)){let code='';i++;while(i<lines.length&&!/^```/.test(lines[i])){code+=esc(lines[i])+'\n';i++;}i++;html+=`<pre><code>${code}</code></pre>`;continue;}
+      const hm=line.match(/^(#{1,6})\s+(.+)/);
+      if(hm){html+=`<h${hm[1].length}>${inline(hm[2])}</h${hm[1].length}>`;i++;continue;}
+      if(/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){html+='<hr>';i++;continue;}
+      if(/^>\s?/.test(line)){let bq='';while(i<lines.length&&/^>\s?/.test(lines[i])){bq+=lines[i].replace(/^>\s?/,'')+'\n';i++;}html+=`<blockquote>${parse(bq)}</blockquote>`;continue;}
+      if(line.includes('|')&&i+1<lines.length&&/^\|?\s*[-:]+/.test(lines[i+1])){
+        const parseRow=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+        const headers=parseRow(line);i+=2;let rows=[];
+        while(i<lines.length&&lines[i].includes('|')){rows.push(parseRow(lines[i]));i++;}
+        html+='<table><thead><tr>'+headers.map(h=>`<th>${inline(h)}</th>`).join('')+'</tr></thead><tbody>';
+        for(const r of rows)html+='<tr>'+r.map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>';
+        html+='</tbody></table>';continue;
+      }
+      if(/^[\s]*[-*+]\s/.test(line)){html+='<ul>';while(i<lines.length&&/^[\s]*[-*+]\s/.test(lines[i])){html+=`<li>${inline(lines[i].replace(/^[\s]*[-*+]\s/,''))}</li>`;i++;}html+='</ul>';continue;}
+      if(/^\s*\d+\.\s/.test(line)){html+='<ol>';while(i<lines.length&&/^\s*\d+\.\s/.test(lines[i])){html+=`<li>${inline(lines[i].replace(/^\s*\d+\.\s/,''))}</li>`;i++;}html+='</ol>';continue;}
+      if(!line.trim()){i++;continue;}
+      let p='';while(i<lines.length&&lines[i].trim()&&!/^(#{1,6}\s|```|>\s?|[-*+]\s|\d+\.\s|[-*_]{3,}|\|)/.test(lines[i])){p+=(p?' ':'')+lines[i];i++;}
+      html+=`<p>${inline(p)}</p>`;
+    }
+    return html;
+  }
+  return{parse};
+})();
+
+// ─── IndexedDB ───
+const DB_NAME='PromptVault',DB_VER=1,STORE='prompts';
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('updatedAt','updatedAt');}};r.onsuccess=e=>{db=e.target.result;res(db);};r.onerror=e=>rej(e.target.error);})}
+function dbGetAll(){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readonly');const r=tx.objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);})}
+function dbPut(item){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');const r=tx.objectStore(STORE).put(item);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);})}
+function dbDelete(id){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');const r=tx.objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);})}
+function dbClear(){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');const r=tx.objectStore(STORE).clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error);})}
+function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&0x3|0x8)).toString(16);})}
+
+// ─── State ───
+let allPrompts=[];
+let selectedTags=new Set();
+let searchQuery='';
+let editingPrompt=null;
+let editorTags=[];
+let confirmResolve=null;
+let viewingPrompt=null;
+let highlightedSuggestion=-1;
+
+// ─── DOM ───
+const $=id=>document.getElementById(id);
+const searchInput=$('searchInput');
+const tagStripEl=$('tagStrip');
+const listWrap=$('listWrap');
+const promptCountEl=$('promptCount');
+const editorSheet=$('editorSheet');
+const editorOverlay=$('editorOverlay');
+const importSheet=$('importSheet');
+const importOverlay=$('importOverlay');
+const actionSheet=$('actionSheet');
+const actionOverlay=$('actionOverlay');
+const confirmSheet=$('confirmSheet');
+const confirmOverlay=$('confirmOverlay');
+const editorArea=$('editorArea');
+const previewArea=$('previewArea');
+const inputTitle=$('inputTitle');
+const tagInputWrap=$('tagInputWrap');
+const tagInputField=$('tagInputField');
+const tagSuggestions=$('tagSuggestions');
+const fallbackCopy=$('fallbackCopy');
+const fallbackTextarea=$('fallbackTextarea');
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// ─── Sheet helpers ───
+function openSheet(sheet,overlay){overlay.classList.add('open');requestAnimationFrame(()=>sheet.classList.add('open'));}
+function closeSheet(sheet,overlay){sheet.classList.remove('open');overlay.classList.remove('open');}
+
+// ─── Toast ───
+function toast(msg,type='success'){
+  const icons={
+    success:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+    error:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`${icons[type]||''}${msg}`;
+  $('toastContainer').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ─── Navigation ───
+function switchPage(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(pageId).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===pageId));
+  // Show/hide FAB
+  const fab=$('fab');
+  fab.style.display=(pageId==='pageList')?'flex':'none';
+  // Show/hide nav
+  $('bottomNav').style.display=(pageId==='pageDetail')?'none':'flex';
+}
+
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click',()=>switchPage(btn.dataset.page));
+});
+
+// ─── Confirm Dialog ───
+function confirmDialog(msg,sub=''){
+  return new Promise(resolve=>{
+    $('confirmMsg').textContent=msg;
+    $('confirmSub').textContent=sub;
+    openSheet(confirmSheet,confirmOverlay);
+    confirmResolve=resolve;
+  });
+}
+$('confirmYes').onclick=()=>{closeSheet(confirmSheet,confirmOverlay);confirmResolve?.(true);};
+$('confirmNo').onclick=()=>{closeSheet(confirmSheet,confirmOverlay);confirmResolve?.(false);};
+confirmOverlay.onclick=()=>{closeSheet(confirmSheet,confirmOverlay);confirmResolve?.(false);};
+
+// ─── Tags ───
+function getAllTags(){
+  const map={};
+  for(const p of allPrompts)for(const t of p.tags)map[t]=(map[t]||0)+1;
+  return Object.entries(map).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderTags(){
+  const tags=getAllTags();
+  if(!tags.length){tagStripEl.classList.remove('visible');return;}
+  tagStripEl.classList.add('visible');
+  tagStripEl.innerHTML=tags.map(([t,c])=>
+    `<span class="tag-chip${selectedTags.has(t)?' active':''}" data-tag="${esc(t)}">${esc(t)}<span class="count">${c}</span></span>`
+  ).join('');
+}
+
+tagStripEl.addEventListener('click',e=>{
+  const chip=e.target.closest('.tag-chip');
+  if(!chip)return;
+  const tag=chip.dataset.tag;
+  if(selectedTags.has(tag))selectedTags.delete(tag);else selectedTags.add(tag);
+  renderTags();
+  renderList();
+});
+
+// ─── Filter & Render List ───
+function getFiltered(){
+  let list=allPrompts;
+  if(selectedTags.size)list=list.filter(p=>[...selectedTags].every(t=>p.tags.includes(t)));
+  if(searchQuery){const q=searchQuery.toLowerCase();list=list.filter(p=>p.title.toLowerCase().includes(q)||p.bodyMd.toLowerCase().includes(q)||p.tags.some(t=>t.toLowerCase().includes(q)));}
+  return list.sort((a,b)=>b.updatedAt-a.updatedAt);
+}
+
+function formatDate(ts){
+  const d=new Date(ts),now=new Date(),diff=now-d;
+  if(diff<60000)return'just now';
+  if(diff<3600000)return`${Math.floor(diff/60000)}m ago`;
+  if(diff<86400000)return`${Math.floor(diff/3600000)}h ago`;
+  if(diff<604800000)return`${Math.floor(diff/86400000)}d ago`;
+  return d.toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'});
+}
+function formatDateFull(ts){return new Date(ts).toLocaleString('ja-JP');}
+function stripMd(s){return s.replace(/```[\s\S]*?```/g,'').replace(/[#*_~`>\[\]()!|]/g,'').replace(/\n+/g,' ').trim();}
+
+function renderList(){
+  const filtered=getFiltered();
+  promptCountEl.textContent=`${filtered.length} prompt${filtered.length!==1?'s':''}${allPrompts.length!==filtered.length?` / ${allPrompts.length} total`:''}`;
+  const container=document.createElement('div');
+  if(!filtered.length){
+    const isSearch=searchQuery||selectedTags.size;
+    container.innerHTML=`<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <p>${isSearch?'No matching prompts':'No prompts yet'}</p>
+      <p class="hint">${isSearch?'Try adjusting search or filters':'Tap + to create your first prompt'}</p>
+    </div>`;
+  } else {
+    container.innerHTML=filtered.map(p=>`
+      <div class="prompt-card" data-id="${p.id}">
+        <button class="prompt-card-copy" data-id="${p.id}" title="Copy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+        <div class="prompt-card-title">${esc(p.title)}</div>
+        <div class="prompt-card-body">${esc(stripMd(p.bodyMd).slice(0,150))}</div>
+        <div class="prompt-card-footer">
+          <div class="prompt-card-tags">${p.tags.slice(0,3).map(t=>`<span class="tag-chip">${esc(t)}</span>`).join('')}${p.tags.length>3?`<span class="tag-chip">+${p.tags.length-3}</span>`:''}</div>
+          <span class="prompt-card-date">${formatDate(p.updatedAt)}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+  // Keep prompt count, replace cards
+  const existingCards=listWrap.querySelector('#promptList, .empty-state-wrap');
+  if(existingCards)existingCards.remove();
+  const wrap=document.createElement('div');
+  wrap.id='promptListInner';
+  wrap.innerHTML=container.innerHTML;
+  listWrap.appendChild(wrap);
+  // Remove old inner
+  const oldInner=listWrap.querySelectorAll('#promptListInner');
+  if(oldInner.length>1)oldInner[0].remove();
+}
+
+// ─── Card clicks ───
+listWrap.addEventListener('click',e=>{
+  const copyBtn=e.target.closest('.prompt-card-copy');
+  if(copyBtn){e.stopPropagation();const p=allPrompts.find(x=>x.id===copyBtn.dataset.id);if(p)copyToClipboard(p.bodyMd);return;}
+  const card=e.target.closest('.prompt-card');
+  if(card)openDetail(card.dataset.id);
+});
+
+// ─── Copy ───
+async function copyToClipboard(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('Copied to clipboard!');
+  }catch{
+    fallbackCopy.style.display='block';
+    fallbackTextarea.value=text;
+    fallbackTextarea.select();
+    fallbackTextarea.setSelectionRange(0,text.length);
+    try{document.execCommand('copy');toast('Copied to clipboard!');fallbackCopy.style.display='none';}
+    catch{toast('Please select and copy manually','info');}
+  }
+}
+
+// ─── Detail View ───
+function openDetail(id){
+  const p=allPrompts.find(x=>x.id===id);
+  if(!p)return;
+  viewingPrompt=p;
+  $('detailTitle').textContent=p.title;
+  $('detailTags').innerHTML=p.tags.map(t=>`<span class="tag-chip">${esc(t)}</span>`).join('');
+  $('detailTags').style.display=p.tags.length?'flex':'none';
+  $('detailPreview').innerHTML=md.parse(p.bodyMd)||'<p style="color:var(--text3)">Empty</p>';
+  $('detailMeta').textContent=`Created ${formatDateFull(p.createdAt)}  •  Updated ${formatDateFull(p.updatedAt)}`;
+  switchPage('pageDetail');
+}
+
+$('detailBack').onclick=()=>{viewingPrompt=null;switchPage('pageList');};
+$('detailCopy').onclick=()=>{if(viewingPrompt)copyToClipboard(viewingPrompt.bodyMd);};
+$('detailEdit').onclick=()=>{if(viewingPrompt)openEditor(viewingPrompt.id);};
+$('detailMore').onclick=()=>openSheet(actionSheet,actionOverlay);
+actionOverlay.onclick=()=>closeSheet(actionSheet,actionOverlay);
+
+$('actionDuplicate').onclick=async()=>{
+  closeSheet(actionSheet,actionOverlay);
+  if(!viewingPrompt)return;
+  const now=Date.now();
+  const dup={...viewingPrompt,id:uuid(),title:viewingPrompt.title+' (copy)',tags:[...viewingPrompt.tags],createdAt:now,updatedAt:now};
+  await dbPut(dup);
+  allPrompts.push(dup);
+  renderTags();renderList();
+  toast('Prompt duplicated');
+  switchPage('pageList');
+};
+
+$('actionDelete').onclick=async()=>{
+  closeSheet(actionSheet,actionOverlay);
+  if(!viewingPrompt)return;
+  const ok=await confirmDialog('Delete this prompt?',`"${viewingPrompt.title}" will be permanently deleted.`);
+  if(!ok)return;
+  await dbDelete(viewingPrompt.id);
+  allPrompts=allPrompts.filter(x=>x.id!==viewingPrompt.id);
+  viewingPrompt=null;
+  renderTags();renderList();
+  toast('Prompt deleted');
+  switchPage('pageList');
+};
+
+// ─── Editor ───
+function openEditor(id=null){
+  editingPrompt=id?allPrompts.find(x=>x.id===id):null;
+  $('editorTitle').textContent=editingPrompt?'Edit Prompt':'New Prompt';
+  inputTitle.value=editingPrompt?editingPrompt.title:'';
+  editorArea.value=editingPrompt?editingPrompt.bodyMd:'';
+  editorTags=editingPrompt?[...editingPrompt.tags]:[];
+  renderEditorTags();
+  fallbackCopy.style.display='none';
+  switchEditorTab('edit');
+  openSheet(editorSheet,editorOverlay);
+  setTimeout(()=>inputTitle.focus(),300);
+}
+
+function closeEditor(){closeSheet(editorSheet,editorOverlay);}
+
+$('editorClose').onclick=closeEditor;
+editorOverlay.onclick=closeEditor;
+$('fab').onclick=()=>openEditor();
+
+// Editor tabs
+document.querySelectorAll('.editor-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>switchEditorTab(tab.dataset.tab));
+});
+
+function switchEditorTab(name){
+  document.querySelectorAll('.editor-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  if(name==='edit'){editorArea.style.display='';previewArea.style.display='none';}
+  else{editorArea.style.display='none';previewArea.style.display='';previewArea.innerHTML=md.parse(editorArea.value)||'<p style="color:var(--text3)">Nothing to preview</p>';}
+}
+
+// Tag input
+function renderEditorTags(){
+  tagInputWrap.querySelectorAll('.tag-chip').forEach(c=>c.remove());
+  editorTags.forEach(t=>{
+    const chip=document.createElement('span');
+    chip.className='tag-chip';
+    chip.innerHTML=`${esc(t)}<span class="remove-tag">&times;</span>`;
+    chip.querySelector('.remove-tag').addEventListener('click',()=>{editorTags=editorTags.filter(x=>x!==t);renderEditorTags();});
+    tagInputWrap.insertBefore(chip,tagInputField);
+  });
+}
+
+tagInputWrap.addEventListener('click',()=>tagInputField.focus());
+
+tagInputField.addEventListener('input',()=>{
+  const val=tagInputField.value.trim().toLowerCase();
+  if(!val){tagSuggestions.classList.remove('visible');highlightedSuggestion=-1;return;}
+  const existing=getAllTags().map(([t])=>t).filter(t=>t.toLowerCase().includes(val)&&!editorTags.includes(t));
+  if(!existing.length){tagSuggestions.classList.remove('visible');highlightedSuggestion=-1;return;}
+  highlightedSuggestion=-1;
+  tagSuggestions.innerHTML=existing.slice(0,6).map(t=>
+    `<div class="tag-suggestion-item" data-tag="${esc(t)}">${esc(t)}</div>`
+  ).join('');
+  tagSuggestions.classList.add('visible');
+});
+
+tagSuggestions.addEventListener('click',e=>{
+  const item=e.target.closest('.tag-suggestion-item');
+  if(item)addEditorTag(item.dataset.tag);
+});
+
+tagInputField.addEventListener('keydown',e=>{
+  const items=tagSuggestions.querySelectorAll('.tag-suggestion-item');
+  if(e.key==='ArrowDown'&&items.length){e.preventDefault();highlightedSuggestion=Math.min(highlightedSuggestion+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('highlighted',i===highlightedSuggestion));return;}
+  if(e.key==='ArrowUp'&&items.length){e.preventDefault();highlightedSuggestion=Math.max(highlightedSuggestion-1,0);items.forEach((it,i)=>it.classList.toggle('highlighted',i===highlightedSuggestion));return;}
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(highlightedSuggestion>=0&&items[highlightedSuggestion])addEditorTag(items[highlightedSuggestion].dataset.tag);
+    else{const val=tagInputField.value.trim();if(val)addEditorTag(val);}
+    return;
+  }
+  if(e.key==='Backspace'&&!tagInputField.value&&editorTags.length){editorTags.pop();renderEditorTags();}
+});
+
+function addEditorTag(tag){
+  tag=tag.trim();
+  if(!tag||editorTags.includes(tag))return;
+  editorTags.push(tag);
+  tagInputField.value='';
+  tagSuggestions.classList.remove('visible');
+  highlightedSuggestion=-1;
+  renderEditorTags();
+  tagInputField.focus();
+}
+
+// Save
+$('btnSaveEditor').onclick=async()=>{
+  const title=inputTitle.value.trim();
+  const bodyMd=editorArea.value;
+  if(!title){toast('Title is required','error');inputTitle.focus();return;}
+  if(!bodyMd.trim()){toast('Body is required','error');editorArea.focus();return;}
+  const now=Date.now();
+  if(editingPrompt){
+    editingPrompt.title=title;editingPrompt.bodyMd=bodyMd;editingPrompt.tags=[...editorTags];editingPrompt.updatedAt=now;
+    await dbPut(editingPrompt);
+    toast('Prompt updated');
+    // Refresh detail if viewing
+    if(viewingPrompt&&viewingPrompt.id===editingPrompt.id)openDetail(editingPrompt.id);
+  }else{
+    const p={id:uuid(),title,bodyMd,tags:[...editorTags],createdAt:now,updatedAt:now};
+    await dbPut(p);allPrompts.push(p);
+    toast('Prompt created');
+  }
+  closeEditor();renderTags();renderList();
+};
+
+$('btnCopyModal').onclick=()=>copyToClipboard(editorArea.value);
+
+// ─── Search ───
+let searchTimer;
+searchInput.addEventListener('input',()=>{
+  clearTimeout(searchTimer);
+  $('searchClear').classList.toggle('visible',!!searchInput.value);
+  searchTimer=setTimeout(()=>{searchQuery=searchInput.value.trim();renderList();},150);
+});
+$('searchClear').onclick=()=>{searchInput.value='';searchQuery='';$('searchClear').classList.remove('visible');renderList();searchInput.focus();};
+
+// ─── Export ───
+$('settingsExport').onclick=async()=>{
+  const data={version:1,exportedAt:Date.now(),prompts:allPrompts};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`prompt-vault-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+  toast('Exported successfully');
+};
+
+// ─── Import ───
+$('settingsImport').onclick=()=>{openSheet(importSheet,importOverlay);$('importFile').value='';};
+$('importClose').onclick=()=>closeSheet(importSheet,importOverlay);
+$('btnCancelImport').onclick=()=>closeSheet(importSheet,importOverlay);
+importOverlay.onclick=()=>closeSheet(importSheet,importOverlay);
+
+document.querySelectorAll('.import-option').forEach(opt=>{
+  opt.addEventListener('click',()=>{
+    document.querySelectorAll('.import-option').forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+    opt.querySelector('input[type=radio]').checked=true;
+  });
+});
+
+$('btnDoImport').onclick=async()=>{
+  const file=$('importFile').files[0];
+  if(!file){toast('Please select a file','error');return;}
+  try{
+    const text=await file.text();
+    const data=JSON.parse(text);
+    if(!data.prompts||!Array.isArray(data.prompts))throw new Error('Invalid format');
+    const mode=document.querySelector('input[name=importMode]:checked').value;
+    const valid=data.prompts.filter(p=>p.id&&p.title&&typeof p.bodyMd==='string');
+    if(!valid.length){toast('No valid prompts found','error');return;}
+    const now=Date.now();
+    const normalized=valid.map(p=>({id:p.id,title:p.title,bodyMd:p.bodyMd,tags:Array.isArray(p.tags)?p.tags:[],createdAt:p.createdAt||now,updatedAt:p.updatedAt||now}));
+    if(mode==='replace'){await dbClear();allPrompts=[];}
+    let added=0;
+    const existingIds=new Set(allPrompts.map(p=>p.id));
+    for(const p of normalized){
+      if(mode==='append'&&existingIds.has(p.id))continue;
+      await dbPut(p);
+      if(existingIds.has(p.id)){const idx=allPrompts.findIndex(x=>x.id===p.id);if(idx>=0)allPrompts[idx]=p;}
+      else allPrompts.push(p);
+      added++;
+    }
+    closeSheet(importSheet,importOverlay);
+    renderTags();renderList();
+    toast(`Imported ${added} prompt${added!==1?'s':''}`);
+  }catch(err){toast('Import failed: '+err.message,'error');}
+};
+
+// ─── Keyboard ───
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(confirmSheet.classList.contains('open')){closeSheet(confirmSheet,confirmOverlay);confirmResolve?.(false);return;}
+    if(actionSheet.classList.contains('open')){closeSheet(actionSheet,actionOverlay);return;}
+    if(importSheet.classList.contains('open')){closeSheet(importSheet,importOverlay);return;}
+    if(editorSheet.classList.contains('open')){closeEditor();return;}
+  }
+});
+
+// ─── Service Worker ───
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+
+// ─── Init ───
+(async()=>{
+  await openDB();
+  allPrompts=await dbGetAll();
+  renderTags();
+  renderList();
+})();
+</script>
+</body>
+</html>
