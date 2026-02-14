@@ -252,7 +252,7 @@ textarea{resize:none}
     <div class="search-bar">
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="text" id="searchInput" placeholder="Search...">
+        <input type="text" id="searchInput" placeholder="検索...">
         <button class="search-clear" id="searchClear">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -260,7 +260,7 @@ textarea{resize:none}
     </div>
     <div class="tag-strip" id="tagStrip"></div>
     <div class="prompt-list-wrap" id="listWrap">
-      <span class="prompt-count" id="promptCount">0 prompts</span>
+      <span class="prompt-count" id="promptCount">0 件</span>
       <div id="promptList"></div>
     </div>
   </div>
@@ -273,10 +273,10 @@ textarea{resize:none}
       </button>
       <span class="detail-title" id="detailTitle"></span>
       <div class="detail-actions">
-        <button class="header-btn" id="detailEdit" title="Edit">
+        <button class="header-btn" id="detailEdit" title="編集">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="header-btn" id="detailMore" title="More">
+        <button class="header-btn" id="detailMore" title="その他">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
         </button>
       </div>
@@ -289,7 +289,7 @@ textarea{resize:none}
     <div class="detail-bottom">
       <button class="btn btn-copy" id="detailCopy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-        Copy Markdown
+        Markdownをコピー
       </button>
     </div>
   </div>
@@ -297,38 +297,38 @@ textarea{resize:none}
   <!-- ═══ Page: Settings ═══ -->
   <div class="page" id="pageSettings">
     <div class="header">
-      <div class="header-title">Settings</div>
+      <div class="header-title">設定</div>
     </div>
     <div class="settings-content">
       <div class="settings-section">
-        <h3>Data</h3>
+        <h3>データ</h3>
         <div>
           <button class="settings-item" id="settingsExport">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <div class="settings-item-text">
-              <h4>Export Data</h4>
-              <p>Save all prompts as JSON file</p>
+              <h4>データをエクスポート</h4>
+              <p>全プロンプトをJSONファイルに保存</p>
             </div>
             <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
           </button>
           <button class="settings-item" id="settingsImport">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <div class="settings-item-text">
-              <h4>Import Data</h4>
-              <p>Load prompts from JSON file</p>
+              <h4>データをインポート</h4>
+              <p>JSONファイルからプロンプトを読み込み</p>
             </div>
             <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
           </button>
         </div>
       </div>
       <div class="settings-section">
-        <h3>Info</h3>
+        <h3>情報</h3>
         <div>
           <div class="settings-item" style="pointer-events:none">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
             <div class="settings-item-text">
-              <h4>About</h4>
-              <p>Offline prompt manager. All data stays on this device.</p>
+              <h4>このアプリについて</h4>
+              <p>オフラインで使えるプロンプト管理ツール。データはすべてこの端末に保存されます。</p>
             </div>
           </div>
         </div>
@@ -347,11 +347,11 @@ textarea{resize:none}
 <nav class="bottom-nav" id="bottomNav">
   <button class="nav-item active" data-page="pageList">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    <span>Home</span>
+    <span>ホーム</span>
   </button>
   <button class="nav-item" data-page="pageSettings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-    <span>Settings</span>
+    <span>設定</span>
   </button>
 </nav>
 
@@ -360,45 +360,45 @@ textarea{resize:none}
 <div class="sheet full" id="editorSheet">
   <div class="sheet-handle"></div>
   <div class="sheet-header">
-    <h2 id="editorTitle">New Prompt</h2>
+    <h2 id="editorTitle">新規プロンプト</h2>
     <button class="sheet-close" id="editorClose">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <div class="sheet-body">
     <div class="form-group">
-      <label for="inputTitle">Title</label>
-      <input type="text" id="inputTitle" placeholder="Enter prompt title...">
+      <label for="inputTitle">タイトル</label>
+      <input type="text" id="inputTitle" placeholder="プロンプトのタイトルを入力...">
     </div>
     <div class="form-group">
-      <label>Tags</label>
+      <label>タグ</label>
       <div class="tag-input-wrap" id="tagInputWrap">
-        <input type="text" class="tag-input-field" id="tagInputField" placeholder="Add tags...">
+        <input type="text" class="tag-input-field" id="tagInputField" placeholder="タグを追加...">
       </div>
       <div class="tag-suggestions" id="tagSuggestions"></div>
     </div>
     <div class="form-group">
-      <label>Body (Markdown)</label>
+      <label>本文 (Markdown)</label>
       <div class="editor-tabs">
-        <button class="editor-tab active" data-tab="edit">Edit</button>
-        <button class="editor-tab" data-tab="preview">Preview</button>
+        <button class="editor-tab active" data-tab="edit">編集</button>
+        <button class="editor-tab" data-tab="preview">プレビュー</button>
       </div>
-      <textarea class="editor-area" id="editorArea" placeholder="Write your prompt in Markdown..."></textarea>
+      <textarea class="editor-area" id="editorArea" placeholder="Markdownでプロンプトを書く..."></textarea>
       <div class="preview-area" id="previewArea" style="display:none"></div>
     </div>
   </div>
   <div class="sheet-footer">
     <button class="btn btn-copy" id="btnCopyModal">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-      Copy
+      コピー
     </button>
     <button class="btn btn-primary" id="btnSaveEditor">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-      Save
+      保存
     </button>
   </div>
   <div class="fallback-copy" id="fallbackCopy">
-    <p>Clipboard not available. Please select and copy manually:</p>
+    <p>クリップボードが利用できません。手動で選択してコピーしてください：</p>
     <textarea readonly id="fallbackTextarea"></textarea>
   </div>
 </div>
@@ -408,36 +408,36 @@ textarea{resize:none}
 <div class="sheet" id="importSheet">
   <div class="sheet-handle"></div>
   <div class="sheet-header">
-    <h2>Import Prompts</h2>
+    <h2>プロンプトをインポート</h2>
     <button class="sheet-close" id="importClose">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <div class="sheet-body">
     <div class="form-group">
-      <label>Select JSON File</label>
+      <label>JSONファイルを選択</label>
       <input type="file" id="importFile" accept=".json,application/json" style="padding:12px;width:100%">
     </div>
     <div class="import-options">
       <label class="import-option selected" data-mode="append">
         <input type="radio" name="importMode" value="append" checked>
         <div class="import-option-text">
-          <h4>Append</h4>
-          <p>Add to existing data. Duplicate IDs skipped.</p>
+          <h4>追加</h4>
+          <p>既存データに追加。重複IDはスキップされます。</p>
         </div>
       </label>
       <label class="import-option" data-mode="replace">
         <input type="radio" name="importMode" value="replace">
         <div class="import-option-text">
-          <h4>Replace</h4>
-          <p>Delete all existing data and replace.</p>
+          <h4>置換</h4>
+          <p>既存データをすべて削除して置き換えます。</p>
         </div>
       </label>
     </div>
   </div>
   <div class="sheet-footer">
-    <button class="btn btn-ghost" id="btnCancelImport">Cancel</button>
-    <button class="btn btn-primary" id="btnDoImport">Import</button>
+    <button class="btn btn-ghost" id="btnCancelImport">キャンセル</button>
+    <button class="btn btn-primary" id="btnDoImport">インポート</button>
   </div>
 </div>
 
@@ -448,11 +448,11 @@ textarea{resize:none}
   <div class="sheet-body" style="padding:8px 0 12px">
     <button class="settings-item" id="actionDuplicate">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="14" height="14" rx="2"/><rect x="2" y="2" width="14" height="14" rx="2"/></svg>
-      <div class="settings-item-text"><h4>Duplicate</h4></div>
+      <div class="settings-item-text"><h4>複製</h4></div>
     </button>
     <button class="settings-item" id="actionDelete" style="color:var(--danger)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-      <div class="settings-item-text"><h4 style="color:var(--danger)">Delete</h4></div>
+      <div class="settings-item-text"><h4 style="color:var(--danger)">削除</h4></div>
     </button>
   </div>
 </div>
@@ -463,11 +463,11 @@ textarea{resize:none}
   <div class="sheet-handle"></div>
   <div class="sheet-body">
     <div class="confirm-body">
-      <p id="confirmMsg">Are you sure?</p>
+      <p id="confirmMsg">本当に削除しますか？</p>
       <p class="sub" id="confirmSub"></p>
       <div class="confirm-actions">
-        <button class="btn btn-ghost" id="confirmNo">Cancel</button>
-        <button class="btn btn-danger" id="confirmYes">Delete</button>
+        <button class="btn btn-ghost" id="confirmNo">キャンセル</button>
+        <button class="btn btn-danger" id="confirmYes">削除</button>
       </div>
     </div>
   </div>
@@ -645,10 +645,10 @@ function getFiltered(){
 
 function formatDate(ts){
   const d=new Date(ts),now=new Date(),diff=now-d;
-  if(diff<60000)return'just now';
-  if(diff<3600000)return`${Math.floor(diff/60000)}m ago`;
-  if(diff<86400000)return`${Math.floor(diff/3600000)}h ago`;
-  if(diff<604800000)return`${Math.floor(diff/86400000)}d ago`;
+  if(diff<60000)return'たった今';
+  if(diff<3600000)return`${Math.floor(diff/60000)}分前`;
+  if(diff<86400000)return`${Math.floor(diff/3600000)}時間前`;
+  if(diff<604800000)return`${Math.floor(diff/86400000)}日前`;
   return d.toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'});
 }
 function formatDateFull(ts){return new Date(ts).toLocaleString('ja-JP');}
@@ -656,19 +656,19 @@ function stripMd(s){return s.replace(/```[\s\S]*?```/g,'').replace(/[#*_~`>\[\](
 
 function renderList(){
   const filtered=getFiltered();
-  promptCountEl.textContent=`${filtered.length} prompt${filtered.length!==1?'s':''}${allPrompts.length!==filtered.length?` / ${allPrompts.length} total`:''}`;
+  promptCountEl.textContent=`${filtered.length} 件${allPrompts.length!==filtered.length?` / 全 ${allPrompts.length} 件`:''}`;
   const container=document.createElement('div');
   if(!filtered.length){
     const isSearch=searchQuery||selectedTags.size;
     container.innerHTML=`<div class="empty-state">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-      <p>${isSearch?'No matching prompts':'No prompts yet'}</p>
-      <p class="hint">${isSearch?'Try adjusting search or filters':'Tap + to create your first prompt'}</p>
+      <p>${isSearch?'一致するプロンプトがありません':'プロンプトがまだありません'}</p>
+      <p class="hint">${isSearch?'検索条件やフィルタを変更してみてください':'+ をタップして最初のプロンプトを作成しましょう'}</p>
     </div>`;
   } else {
     container.innerHTML=filtered.map(p=>`
       <div class="prompt-card" data-id="${p.id}">
-        <button class="prompt-card-copy" data-id="${p.id}" title="Copy">
+        <button class="prompt-card-copy" data-id="${p.id}" title="コピー">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
         </button>
         <div class="prompt-card-title">${esc(p.title)}</div>
@@ -704,14 +704,14 @@ listWrap.addEventListener('click',e=>{
 async function copyToClipboard(text){
   try{
     await navigator.clipboard.writeText(text);
-    toast('Copied to clipboard!');
+    toast('クリップボードにコピーしました');
   }catch{
     fallbackCopy.style.display='block';
     fallbackTextarea.value=text;
     fallbackTextarea.select();
     fallbackTextarea.setSelectionRange(0,text.length);
-    try{document.execCommand('copy');toast('Copied to clipboard!');fallbackCopy.style.display='none';}
-    catch{toast('Please select and copy manually','info');}
+    try{document.execCommand('copy');toast('クリップボードにコピーしました');fallbackCopy.style.display='none';}
+    catch{toast('手動で選択してコピーしてください','info');}
   }
 }
 
@@ -723,8 +723,8 @@ function openDetail(id){
   $('detailTitle').textContent=p.title;
   $('detailTags').innerHTML=p.tags.map(t=>`<span class="tag-chip">${esc(t)}</span>`).join('');
   $('detailTags').style.display=p.tags.length?'flex':'none';
-  $('detailPreview').innerHTML=md.parse(p.bodyMd)||'<p style="color:var(--text3)">Empty</p>';
-  $('detailMeta').textContent=`Created ${formatDateFull(p.createdAt)}  •  Updated ${formatDateFull(p.updatedAt)}`;
+  $('detailPreview').innerHTML=md.parse(p.bodyMd)||'<p style="color:var(--text3)">内容なし</p>';
+  $('detailMeta').textContent=`作成: ${formatDateFull(p.createdAt)}  •  更新: ${formatDateFull(p.updatedAt)}`;
   switchPage('pageDetail');
 }
 
@@ -738,31 +738,31 @@ $('actionDuplicate').onclick=async()=>{
   closeSheet(actionSheet,actionOverlay);
   if(!viewingPrompt)return;
   const now=Date.now();
-  const dup={...viewingPrompt,id:uuid(),title:viewingPrompt.title+' (copy)',tags:[...viewingPrompt.tags],createdAt:now,updatedAt:now};
+  const dup={...viewingPrompt,id:uuid(),title:viewingPrompt.title+' (コピー)',tags:[...viewingPrompt.tags],createdAt:now,updatedAt:now};
   await dbPut(dup);
   allPrompts.push(dup);
   renderTags();renderList();
-  toast('Prompt duplicated');
+  toast('プロンプトを複製しました');
   switchPage('pageList');
 };
 
 $('actionDelete').onclick=async()=>{
   closeSheet(actionSheet,actionOverlay);
   if(!viewingPrompt)return;
-  const ok=await confirmDialog('Delete this prompt?',`"${viewingPrompt.title}" will be permanently deleted.`);
+  const ok=await confirmDialog('このプロンプトを削除しますか？',`「${viewingPrompt.title}」は完全に削除されます。`);
   if(!ok)return;
   await dbDelete(viewingPrompt.id);
   allPrompts=allPrompts.filter(x=>x.id!==viewingPrompt.id);
   viewingPrompt=null;
   renderTags();renderList();
-  toast('Prompt deleted');
+  toast('プロンプトを削除しました');
   switchPage('pageList');
 };
 
 // ─── Editor ───
 function openEditor(id=null){
   editingPrompt=id?allPrompts.find(x=>x.id===id):null;
-  $('editorTitle').textContent=editingPrompt?'Edit Prompt':'New Prompt';
+  $('editorTitle').textContent=editingPrompt?'プロンプトを編集':'新規プロンプト';
   inputTitle.value=editingPrompt?editingPrompt.title:'';
   editorArea.value=editingPrompt?editingPrompt.bodyMd:'';
   editorTags=editingPrompt?[...editingPrompt.tags]:[];
@@ -787,7 +787,7 @@ document.querySelectorAll('.editor-tab').forEach(tab=>{
 function switchEditorTab(name){
   document.querySelectorAll('.editor-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
   if(name==='edit'){editorArea.style.display='';previewArea.style.display='none';}
-  else{editorArea.style.display='none';previewArea.style.display='';previewArea.innerHTML=md.parse(editorArea.value)||'<p style="color:var(--text3)">Nothing to preview</p>';}
+  else{editorArea.style.display='none';previewArea.style.display='';previewArea.innerHTML=md.parse(editorArea.value)||'<p style="color:var(--text3)">プレビューする内容がありません</p>';}
 }
 
 // Tag input
@@ -849,19 +849,19 @@ function addEditorTag(tag){
 $('btnSaveEditor').onclick=async()=>{
   const title=inputTitle.value.trim();
   const bodyMd=editorArea.value;
-  if(!title){toast('Title is required','error');inputTitle.focus();return;}
-  if(!bodyMd.trim()){toast('Body is required','error');editorArea.focus();return;}
+  if(!title){toast('タイトルは必須です','error');inputTitle.focus();return;}
+  if(!bodyMd.trim()){toast('本文は必須です','error');editorArea.focus();return;}
   const now=Date.now();
   if(editingPrompt){
     editingPrompt.title=title;editingPrompt.bodyMd=bodyMd;editingPrompt.tags=[...editorTags];editingPrompt.updatedAt=now;
     await dbPut(editingPrompt);
-    toast('Prompt updated');
+    toast('プロンプトを更新しました');
     // Refresh detail if viewing
     if(viewingPrompt&&viewingPrompt.id===editingPrompt.id)openDetail(editingPrompt.id);
   }else{
     const p={id:uuid(),title,bodyMd,tags:[...editorTags],createdAt:now,updatedAt:now};
     await dbPut(p);allPrompts.push(p);
-    toast('Prompt created');
+    toast('プロンプトを作成しました');
   }
   closeEditor();renderTags();renderList();
 };
@@ -885,7 +885,7 @@ $('settingsExport').onclick=async()=>{
   const a=document.createElement('a');
   a.href=url;a.download=`prompt-vault-${new Date().toISOString().slice(0,10)}.json`;
   a.click();URL.revokeObjectURL(url);
-  toast('Exported successfully');
+  toast('エクスポートしました');
 };
 
 // ─── Import ───
@@ -904,14 +904,14 @@ document.querySelectorAll('.import-option').forEach(opt=>{
 
 $('btnDoImport').onclick=async()=>{
   const file=$('importFile').files[0];
-  if(!file){toast('Please select a file','error');return;}
+  if(!file){toast('ファイルを選択してください','error');return;}
   try{
     const text=await file.text();
     const data=JSON.parse(text);
-    if(!data.prompts||!Array.isArray(data.prompts))throw new Error('Invalid format');
+    if(!data.prompts||!Array.isArray(data.prompts))throw new Error('無効なファイル形式です');
     const mode=document.querySelector('input[name=importMode]:checked').value;
     const valid=data.prompts.filter(p=>p.id&&p.title&&typeof p.bodyMd==='string');
-    if(!valid.length){toast('No valid prompts found','error');return;}
+    if(!valid.length){toast('有効なプロンプトが見つかりません','error');return;}
     const now=Date.now();
     const normalized=valid.map(p=>({id:p.id,title:p.title,bodyMd:p.bodyMd,tags:Array.isArray(p.tags)?p.tags:[],createdAt:p.createdAt||now,updatedAt:p.updatedAt||now}));
     if(mode==='replace'){await dbClear();allPrompts=[];}
@@ -926,8 +926,8 @@ $('btnDoImport').onclick=async()=>{
     }
     closeSheet(importSheet,importOverlay);
     renderTags();renderList();
-    toast(`Imported ${added} prompt${added!==1?'s':''}`);
-  }catch(err){toast('Import failed: '+err.message,'error');}
+    toast(`${added} 件インポートしました`);
+  }catch(err){toast('インポート失敗: '+err.message,'error');}
 };
 
 // ─── Keyboard ───
